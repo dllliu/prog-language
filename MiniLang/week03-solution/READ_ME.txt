@@ -6,6 +6,12 @@ exercise, read the original TODO and the solution below. Compare how they
 handle the same inputs, then explain the cursor movement in your own words.
 ASSIGNMENT.txt contains the task and every required input and expected result.
 
+My attempted solution and the solution below are identical. In terms of the cursor movement,
+we are trying to consume characters after the first ASCII letter or underscore after scanToken().
+isAsciiAlphaNumeric is used to check whether the next character is alphanumeric (via peek) and the cursor 
+moves forward if so. This continues until the next character is not alphanumeric, in which case addToken() is called
+on the characters consumed by the cursor up to this point.
+
 WHAT CHANGED
 Your change for this exercise belongs in one source file:
     src/lexer.cpp
