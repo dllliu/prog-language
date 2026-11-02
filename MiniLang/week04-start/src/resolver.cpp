@@ -54,9 +54,14 @@ private:
     }
 
     if (auto *variable = std::get_if<VarStatement>(&statement.node)) {
-      // TODO WEEK04: declare, resolve the initializer, define, then return.
-      throw CompileError(Phase::Resolve, source_.name(), variable->name_span,
-                         "TODO WEEK04: resolve variable declaration");
+      //   Call declare(*variable), resolveExpression(variable->initializer), then
+      //  define(variable->name), in that order; return from the handled branch.
+      //  If the initializer fails, define() is never reached. Declaring first lets
+      //  the supplied lookup reject a read of the new name in its own initializer.
+      declare(*variable);
+      resolveExpression(variable->initializer);
+      define(variable->name);
+      return;
     }
 
     if (auto *assignment =
@@ -75,9 +80,13 @@ private:
 
     if (auto *block = std::get_if<BlockStatement>(&statement.node)) {
       (void)block;
-      // TODO WEEK04: begin scope, resolve the block's statements, end scope.
-      throw CompileError(Phase::Resolve, source_.name(), statement.span,
-                         "TODO WEEK04: implement block scope");
+      //  Call beginScope(), resolveStatements(block->statements), then endScope();
+      //  return from the handled branch. Enter before the first child and leave
+      //  only after successful ordered traversal. Nested blocks reuse this visitor.
+      beginScope();
+      resolveStatements(block->statements);
+      endScope();
+      return;
     }
 
     throw CompileError(Phase::Resolve, source_.name(), statement.span,
@@ -86,15 +95,34 @@ private:
 
   void declare(VarStatement &variable) {
     (void)next_symbol_;
-    // TODO WEEK04: insert an undefined binding; reject duplicates; record its ID.
-    throw CompileError(Phase::Resolve, source_.name(), variable.name_span,
-                       "TODO WEEK04: declare variable '" + variable.name + "'");
+  //  Take a mutable reference to the current scope and copy next_symbol_ as id.
+  //  Attempt to insert variable.name with Binding{id, false} into that map.
+  //  If insertion fails, throw a resolve CompileError with source_.name(),
+  //  variable.name_span and: duplicate variable '<name>' in the same scope
+  //  Substitute the actual name. Do not search outer maps for duplicates.
+  //  After successful insertion, set variable.resolved_id to id, then increment
+  //  next_symbol_. Do not reset the counter on block entry or allocate IDs for
+  //  uses. Each distinct declaration must retain a distinct identity.
+  auto &curr = scopes_.back();
+  SymbolId id = next_symbol_;
+
+  auto [it, inserted] = curr.insert({variable.name, Binding{id, false}});
+    if (!inserted) {
+      throw CompileError(Phase::Resolve, source_.name(), variable.name_span,
+                         "duplicate variable '" + variable.name + "' in the same scope");
+    }
+    variable.resolved_id = id;
+    next_symbol_++; // increment next symbol, see if this is passed by reference?
   }
 
   void define(const std::string &name) {
-    // TODO WEEK04: mark the existing current-scope binding as defined.
-    throw CompileError(Phase::Resolve, source_.name(),
-                       "TODO WEEK04: define variable '" + name + "'");
+    //     Find the existing name in the current map and set its defined flag to true.
+    //  Use the binding inserted by declare(); do not create another binding or ID.
+    auto &curr = scopes_.back();
+    auto existing = curr.find(name);
+    if (existing != curr.end()){
+      existing->second.defined = true;
+    }
   }
 
   SymbolId resolveName(const std::string &name, const SourceSpan span) const {
