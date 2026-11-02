@@ -65,6 +65,11 @@ a) For each pair below, predict the flag after CMP R0, R1. Then state
    Explain why the last comparison is unsigned. Does CMP change either
    register? Does a conditional jump perform another comparison?
 
+   The last comparision is unsigned because otherwise in two's complement it is -1.
+   CMP does not change either register, a conditional jump does
+   not perform another comparision but it
+   it has to check the flag.
+
 b) Trace this program on paper before running it:
 
        LDI R0, 6
@@ -91,9 +96,16 @@ b) Trace this program on paper before running it:
    Predict the final output, final PC, and number of executed instructions.
    Explain which source instruction is skipped and why.
 
+   Final output is 9, final PC is 9, number of executed instructions is 9. LDI R2, 1 is 
+   skipped because JMP finish allows us to skip small: LDI R2, 1.
+
 c) Check your trace using step(). Pay particular attention to the flag
    after SUB. Then insert CMP R0, R1 immediately before JL small.
    Predict how the branch and output change, then run a fresh CPU to check.
+
+   Flag after SUB is GT.
+   If CMP R0, R1 is inserted, the flag will be LT, so JL small will be taken,
+   so 1 will be loaded into register 2 and 1 will be outputted.
 
 
 TASK 2 - TRANSLATE AN IF/ELSE AND TEST ITS BOUNDARY
@@ -108,6 +120,21 @@ Translate this source-level rule into a complete MINI-8 program:
         y = x - 2
     print(y)
 
+LDI R0, x
+LDI R1, 12
+CMP R0, R1
+JL add
+LDI R2, 2
+MOV R1, R0
+SUB R1, R2
+MOV R2, R1
+JMP finish
+add
+LDI R2, 3
+ADD R2, R0
+finish
+OUT R2
+
 Keep x in R0 and the final y in R2. Load the input at the beginning and
 leave R0 unchanged. Use the remaining registers for the boundary and
 constants. Use labels for the two paths and their shared continuation.
@@ -116,15 +143,27 @@ Output y exactly once and finish with HALT. Do not load a precomputed y.
 a) Before coding, draw the two paths or describe them in plain English.
    Identify the comparison and the condition for entering each path.
 
+   The comparision is if x < 12 , the condition for y = x+ 3 is if x < 12 and for 
+   y = x-2 is x >= 12.
+
 b) Test x = 0, 11, 12, and 255. For each input, first predict the chosen
    path and output. Change only the input value between tests.
+
+x =0, y = -2
+x=11, y = 9
+x = 12, y=10
+x=255, y=253
 
 c) Identify the unconditional jump that prevents one branch from falling
    through into the other branch's assignment. In a separate copy, remove
    that jump and test one input from each path. Explain the resulting mistake.
 
+   The mistake is both will be applied
+
 d) Why is testing exactly x = 12 necessary? Would testing only x = 11
    and x = 255 be enough to detect every incorrect boundary condition?
+
+   No, since we must branch to the else if x>=12.
 
 
 TASK 3 - MODIFY A LOOP AND ACCOUNT FOR ITS EXECUTION
@@ -143,17 +182,41 @@ Change only its initialization values to implement this source program:
         i = i + 3
     print(total)
 
+
+LDI R0, 0       ; R0 = total
+LDI R1, 3       ; R1 = i
+LDI R2, 16       ; R2 = bound (exclusive)
+LDI R3, 3       ; R3 = step
+loop:
+CMP R1, R2
+JGE finish
+ADD R0, R1
+ADD R1, R3
+JMP loop
+finish:
+OUT R0
+HALT
+
 a) List the values added to total. Predict the final total, final i,
    and number of body iterations before executing anything.
+
+   final total: 45
+   final i: 15
+   3, 6, 9, 12, 15
+   five total iterations
 
 b) Execute the four initialization instructions with step(4), then one
    complete loop iteration with step(5). For each pause, predict and
    record all four registers and PC. Explain which instruction returns
    execution to the condition.
 
+   "JMP loop"
+
 c) Continue the same processor to HALT. Make a shorter table with one
    row for each condition check: i, total, flag, and whether the body
    runs. Include the final check that exits the loop.
+
+   "JGE finish"
 
 d) Calculate the total number of executed instructions from initialization
    through HALT. Count the final failed condition check and the output.
@@ -185,10 +248,14 @@ print("Halted:", limited_cpu.halted)
 a) Predict the state after those ten executed instructions. Does reaching
    the limit prove that the program will never finish? Has HALT executed?
 
+No, reaching the limit just means the simulator stopped. HALT has not executed.
+
 b) Without resetting or recreating limited_cpu, call
    limited_cpu.run(max_steps=80). Predict whether it finishes and whether
    its final output and total instruction count match Task 3.
    Explain what run() continues and what max_steps limits on each call.
+
+Yes, it will. run() continues execution of the CPU, max_steps is the overall limit in one specific call.
 
 c) Make a separate version with the step register initially set to zero.
    Keep the original i and bound. Predict what happens to the loop
@@ -196,11 +263,16 @@ c) Make a separate version with the step register initially set to zero.
    pattern. Explain why the presence of HALT in the source does not
    guarantee that it will be reached. Restore the correct step afterwards.
 
+i is not incremented if step is set to 0, so it never jumps to finish with the HALT command.
+
 d) Reason on paper about another version: initial i = 4, step = 4,
    bound = 255. What happens to the counter near the top of the byte
    range? Can it ever make i < 255 false? Support your answer with the
    counter's repeating pattern, rather than only an instruction-limit
    error. How would an unbounded-integer counter behave differently?
+
+   No, since we will wrap, an unbounded integer count (more than 8 bytes) will allow the loop to terminate
+   since i > 255.
 
 
 TASK 5 - TRANSLATE AN EXPRESSION AND CHOOSE ITS STORAGE

@@ -6,6 +6,7 @@
  */
 
 #include "resolver.hpp"
+#include <iostream>
 
 namespace mini {
 

@@ -57,15 +57,31 @@ a) In one or two sentences each, explain the role of the processor, a
    register, and data memory. Where are the program's instructions kept
    in MINI-8? What is the difference between an address and its contents?
 
+   The processor is used to execute instructions, a register is used to store values 
+   for intermediate computations that instructions can use, data memory is used 
+   to store data in memory.
+
 b) Write 6, 19, and 128 as eight-bit binary numbers. Include leading zeros.
    Convert these binary numbers to decimal, showing the place values:
    00001101, 10000001, and 11111111.
 
+   6 -> 110
+   19 -> 10011
+   128 -> 10000000
+
+   00001101 -> 2^0 + 2^2 + 2^3 = 13
+   10000001 -> 2^0 + 2^7 = 129
+   11111111 -> 255
+
 c) Add 00000111 and 00000001 on paper. Show the carries and write the
    result using eight bits. Explain why several bit positions change.
 
+   00001000
+
 d) Eight bits provide 256 different patterns. Why is the largest unsigned
    value 255 rather than 256?
+
+   Because 0 is inclusive in this range so we require an extra bit to store 256.
 
 Check your conversions only after your first attempt. You may use the
 binary displays in the notebook or Python's format(value, "08b").
@@ -93,15 +109,28 @@ a) Number the instructions starting at 0. Make a table with these columns:
    Include an initial-state row and one row after every instruction,
    including HALT. Record all output values emitted so far in each row.
 
+   State after instruction | PC | R0 | R1 | R2 | Output so far
+   
+   Done in NB
+
 b) Predict the final PC and the number of executed instructions. Explain
    why these two numbers differ.
+
+   8 total instructions, PC probably ends up at 7 since HALT does not change the PC.
 
 c) Explain whether changing R0 after MOV also changes R2. Identify the
    instruction that first produces the sum and the instruction that sends
    that sum to the output. What happens to R3 throughout the program?
 
+   Changing R0 after MOV does not change R2 because MOV copies the value of the second
+   register into the first (so in our case R0 into R2). The instruction that 
+   produces the sum is "ADD R0 R1" and the instruction that sends that sum to the
+   output is "OUT R0." R3 is not used.
+
 d) Verify the table using step(). Then reset the CPU and run the whole
    program. Check that the final state and output match your stepped run.
+
+   # TODO
 
 
 TASK 3 - INVESTIGATE EIGHT-BIT ARITHMETIC
@@ -111,9 +140,9 @@ Notebook reference: Sections 0.3-0.4.
 For each calculation, predict the ordinary mathematical result, the
 unsigned value stored by MINI-8, and that stored value in eight-bit binary:
 
-    A. 250 + 20
-    B. 255 + 1
-    C. 3 - 5
+    A. 250 + 20 = 270 % 14 = 00001110
+    B. 255 + 1 = 0 
+    C. 3 - 5 = -2 = 254 = 11111110
 
 Write a short MINI-8 program that performs all three calculations and
 outputs their stored results in order. Load the two input values before
@@ -124,6 +153,8 @@ Compare your output with your predictions. Explain the wraparound using
 modulo 256. Also explain why ordinary Python arithmetic can give different
 answers and why a stored MINI-8 value of 255 is unsigned in this model.
 
+MINI-8 only stores the last 8 bits, ordinary Python arithmetic does not only use 8 bits.
+Stored MINI-8 value of 255 is unsigned because the register value is defined only 0-255.
 
 TASK 4 - DISTINGUISH A VALUE, AN ADDRESS, AND A SYMBOL
 ----------------------------------------------------------------------
@@ -131,29 +162,44 @@ Notebook reference: Sections 6-8.
 
 Predict the output and final values of R0, R1, R2, and M[20]:
 
-    .equ slot, 20
-    LDI R0, 73
-    STORE [slot], R0
-    LDI R0, 9
-    LDI R1, slot
-    LOAD R2, [slot]
-    OUT R1
-    OUT R2
+    .equ slot, 20 // slot is now a symbol for 20
+    LDI R0, 73 // 73 is loaded into register R0
+    STORE [slot], R0 // contents of R0 is stored at memory address slot 20 (mem[20] = 73)
+    LDI R0, 9 // the value 9 is loaded into register R0 
+    LDI R1, slot // 20 is loaded into R1 
+    LOAD R2, [slot] // load the contents of memory address 20 into R2
+    OUT R1 // print the contents of R1
+    OUT R2 // print the contents of R2
     HALT
 
 a) Explain the different meanings of slot in LDI R1, slot and [slot] in
    LOAD R2, [slot]. Does .equ put a value into data memory?
 
+   No .equ is strictly an assembly directive. Slot in LDI R1 means to load the
+   value of slot which is 20, [slot] in LOAD R2, [slot] means to load the contents of
+   memory address 20 into register R2.
+
 b) Step through the program. Explain why overwriting R0 does or does not
    affect the value previously stored in memory. Does LOAD clear its source?
 
+Overwriting R0 does not affect the value previously stored in memory since the value stored in the
+register is different from that stored in memory. LOAD operates on registers FROM memory, while
+STORE operates on memory from registers. 
+
 c) Change only .equ slot, 20 to .equ slot, 21. Predict which output value
    changes and which cell receives 73. Create a fresh CPU and check.
+
+Cell 21 receives 73, R1 and R2 values both change.
 
 d) Return to slot = 20 and remove the STORE instruction. Predict both
    outputs before running this version on another fresh CPU. Explain the
    result using the initial contents of data memory.
 
+R1: 20
+R2: Indeterminate value
+
+We are unsure about the contents of data memory (with respect to [slot] since we removed
+the STORE instruction) so we cannot be sure about what is in register 2.
 
 TASK 5 - WRITE YOUR OWN CALCULATION AND PRESERVE ITS RESULTS
 ----------------------------------------------------------------------
@@ -184,6 +230,31 @@ Check that M[20] equals the first output and M[21] equals the second.
 Explain the second test using the eight-bit rule. Do not replace the
 calculation with precomputed answers, including in the second test.
 
+a + b
+LDI r0 a
+LDI r1 b
+LDI r2 c // we dont even need this LOL
+ADD r0 r1
+OUT r0
+HALT
+
+(a+b) - c
+.equ sum_cell, 20
+.equ result_cell, 21
+LDI r0 a
+LDI r1 b
+LDI r2 C
+ADD r0 r1
+MOV r3 r0 // copy sum (a+b) into R3
+STORE [sum_cell] r3 // store a+b into data cell 20
+SUB r0 r2
+STORE [result_cell] r0 
+LDI r0 0
+LOAD r0 [result_cell] // overwrite R0 with 0, and then reload the result from cell 21
+OUT r3
+OUT r0 
+HALT
+
 
 TASK 6 - FIND AND FIX TWO DIFFERENT KINDS OF ERROR
 ----------------------------------------------------------------------
@@ -200,25 +271,36 @@ A. This program is intended to output 18 + 4:
    Identify the invalid instruction and explain what type of operand it
    requires. Try assembling it, read the error, and correct the program.
 
+ADD accepts registers as arguements. The correct line should be ADD R0, R1.
+
 B. This program is intended to calculate 18 + 4, store the result in cell
    20, reload it into R2, and output it:
 
-    LDI R0, 18
-    LDI R1, 4
-    ADD R1, R0
-    STORE [20], R0
-    LDI R2, 20
-    OUT R2
+    LDI R0, 18 // R0 <- 18
+    LDI R1, 4 // R1 <- 4
+    ADD R1, R0 // R1 = R1 + R0 = 22
+    STORE [20], R0 = mem[20] = R0 = 18
+    LDI R2, 20 // 20 goes to r2
+    OUT R2 // print R2
     HALT
 
    Predict its actual output and M[20] before running it. Find and correct
    the mistakes while keeping the inputs and storage address unchanged.
    Check that both the corrected output and M[20] are 22.
 
+   The actual output of R2 is 20.
+   M[20] is 18
+   
 For each correction, show the original line, your replacement, and a short
 reason. Why can the assembler accept B even though it does the wrong job?
 Use the terms syntax and semantics in your explanation.
 
+STORE [20], R0 => STORE [20] R1
+ADD semantics specify that the first register is used as the register containing the sum,
+so we should store the output of 18+4 into memory.
+
+LDI R2 20 -> LDI R2 [20] 
+we need to load the value of the address in memory not the actual value
 
 TASK 7 - CONNECT ASSEMBLY TEXT WITH MACHINE BYTES
 ----------------------------------------------------------------------
@@ -228,14 +310,17 @@ Use this program as source:
 
     .equ amount, 9
     ; Add two values.
-    LDI R0, amount
-    LDI R1, 6
-    ADD R0, R1
-    OUT R0
+    LDI R0, amount // r0 <- 9
+    LDI R1, 6 // r1 <- 6
+    ADD R0, R1 // r0 = r1 + r6 = 15
+    OUT R0 // output value of r0
     HALT
 
 a) Predict the number of executable instructions and the total size in
    bytes. Explain whether .equ and the comment contribute instructions.
+
+   The number of execute instructions is five, the total size is 5 * 3 bytes = 15 bytes = 15 * 8 = 120 bits.
+   I do not think the .equ and the comment contribute instructions.
 
 b) Build a table containing the instruction number, starting byte offset,
    and three hexadecimal bytes for each instruction. Use the reference
@@ -250,6 +335,14 @@ b) Build a table containing the instruction number, starting byte offset,
    ADD Rd, Rs    05       Destination number   Source register number
    OUT Rs        0D       Source number        00
    HALT          00       00                   00
+
+Instruction | Starting Byte Offset | Instruction (in hex)
+
+1           |              0       |     01 00 09               
+2           |              3       |     01 01 06               
+3           |              6       |     05 00 01               
+4           |              9       |     0D 00 00                
+5           |              12      |     00 00 00             
 
 c) Verify your answers using these Python controls from the notebook:
 

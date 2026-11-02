@@ -177,9 +177,29 @@ private:
   }
 
   void identifier() {
-    // TODO WEEK03: read the entire name, classify it, then add its token.
-    throw CompileError(Phase::Lex, source_.name(), source_.span(start_, 1),
-                       "TODO WEEK03: implement identifier scanning");
+
+    // scanToken() has already consumed the
+    // first ASCII letter or underscore before it calls this method. start_ still points to that first character;
+    // current_ points to the next unread byte. The method returns void: its observable results are an
+    // appended token and an updated cursor, not a returned string.
+
+    // • Inspect the next unread character with peek(). Continue while the supplied isAsciiAlphaNumeric
+    // predicate accepts it; this includes ASCII letters, digits and underscore.
+    while(isAsciiAlphaNumeric(peek())){
+      advance(); 
+      // • Consume only accepted continuation characters with advance(). Leave a delimiter, punctuation
+      // character or EOF for the surrounding scanner to handle.
+    }
+
+    const std::string text(contents_.substr(start_, current_ - start_));
+    auto slice = identifierKind(text);    
+    // • Pass that complete slice to identifierKind(), then append exactly one token using addToken().
+    // Keep its existing span and lexeme construction.
+    addToken(slice);
+
+    // // TODO WEEK03: read the entire name, classify it, then add its token.
+    // throw CompileError(Phase::Lex, source_.name(), source_.span(start_, 1),
+    //                    "TODO WEEK03: implement identifier scanning");
   }
 
   void number() {

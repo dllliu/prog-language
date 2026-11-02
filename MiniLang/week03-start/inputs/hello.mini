@@ -1,0 +1,4 @@
+fun main(){
+   print 42;
+   print "Mini";
+}
