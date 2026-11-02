@@ -112,7 +112,7 @@ private:
                          "duplicate variable '" + variable.name + "' in the same scope");
     }
     variable.resolved_id = id;
-    next_symbol_++; // increment next symbol, see if this is passed by reference?
+    next_symbol_++; // increment next symbol
   }
 
   void define(const std::string &name) {
