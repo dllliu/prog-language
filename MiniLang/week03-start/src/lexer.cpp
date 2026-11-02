@@ -196,10 +196,6 @@ private:
     // • Pass that complete slice to identifierKind(), then append exactly one token using addToken().
     // Keep its existing span and lexeme construction.
     addToken(slice);
-
-    // // TODO WEEK03: read the entire name, classify it, then add its token.
-    // throw CompileError(Phase::Lex, source_.name(), source_.span(start_, 1),
-    //                    "TODO WEEK03: implement identifier scanning");
   }
 
   void number() {
