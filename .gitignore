@@ -29,3 +29,20 @@ Desktop.ini
 
 # Obecné
 *.log
+
+# Build directories and generated CMake files
+build*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+
+# Compiled binaries and executables
+*.out
+*.o
+*.so
+*.dylib
+minic
+
+# Generated headers
+mini_build_config.hpp

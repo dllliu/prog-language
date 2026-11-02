@@ -1,4 +1,0 @@
-/home/dliu/IPL/MiniLang/week03-start/build-G/CMakeFiles/mini_compiler.dir
-/home/dliu/IPL/MiniLang/week03-start/build-G/CMakeFiles/minic.dir
-/home/dliu/IPL/MiniLang/week03-start/build-G/CMakeFiles/edit_cache.dir
-/home/dliu/IPL/MiniLang/week03-start/build-G/CMakeFiles/rebuild_cache.dir
