@@ -45,18 +45,27 @@ Statement lowerStatement(Statement statement) {
     Statement initializer = std::move(*for_stmt.initializer);
     Statement update = std::move(*for_stmt.update);
     Expression condition = std::move(for_stmt.condition);
+    // Move the initializer and update
+    // statements out of their pointers and move the condition expression.
 
-    Statement lowered_body = lowerStatement(std::move(*for_stmt.body)); // move original body recursively
+    Statement lowered_body = lowerStatement(std::move(*for_stmt.body)); 
+    // move original body recursively
     
     std::vector<Statement> while_body_stmts;
     while_body_stmts.push_back(std::move(lowered_body));
     while_body_stmts.push_back(std::move(update));
+    // append lower body and update to the while vector
     
+    // wrap it in a Statement with the same span.
     Statement synth_while{
       span,
-      BlockStatement{std::move(while_body_stmts)}
+      BlockStatement{
+        std::move(while_body_stmts) // Wrap that vector in a BlockStatement using the loop span. 
+      }
     };
 
+    // Construct a WhileStatement from the moved condition and 
+    // an owned pointer to this synthetic body; 
     WhileStatement while_node{
       std::move(condition), 
       std::make_unique<Statement>(std::move(synth_while))
@@ -67,27 +76,17 @@ Statement lowerStatement(Statement statement) {
       std::move(while_node)
     };
 
+    // create outer vector with initializer and while statement
     std::vector<Statement> outer_stmts;
     outer_stmts.push_back(std::move(initializer));
     outer_stmts.push_back(std::move(while_stmt));
+    
+     //   Return it as a BlockStatement wrapped in a Statement with the saved span.
     return Statement{
       span,
       BlockStatement{std::move(outer_stmts)}
     };
   }
-
-  // 3. For a ForStatement, save statement.span. Move the initializer and update
-  //  statements out of their pointers and move the condition expression.
-  //  Move the original body through lowerStatement to transform nested loops.
-  // 4. Create a vector for the synthetic while body. Append the lowered original
-  //   body as one complete BlockStatement, then the update, using std::move.
-  //   Never splice out the original body's children.
-  // 5. Wrap that vector in a BlockStatement using the loop span. Construct a
-  //   WhileStatement from the moved condition and an owned pointer to this
-  //   synthetic body; wrap it in a Statement with the same span.
-  // 6. Create an outer vector containing the initializer then the while statement.
-  //   Return it as a BlockStatement wrapped in a Statement with the saved span.
-
   return statement;
 }
 
