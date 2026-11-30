@@ -1,0 +1,264 @@
+WEEK 09 — PARAMETERS, CALL ARGUMENTS AND RETURN VALUES
+
+Complete this exercise in your starting project. When we provide the
+solution, compare it with your own attempt. Both versions describe the
+same task; READ_ME.txt accompanies the solution when it is provided.
+
+GOAL AND LECTURE CONNECTION
+
+Connect a function's by-value parameters, ordered call arguments and returned
+result to generated C++. You will complete three related parts of one
+source file. The compiler emits text; the generated native program later
+computes values, invokes functions and performs early returns.
+
+STARTING POINT AND PROVIDED INFRASTRUCTURE
+
+The parser and resolver already understand top-level functions, parameters,
+call expressions, return expressions, forward references and arity checks.
+FunctionId and SymbolId annotations, generated names, expression temporaries,
+statement helpers and the native entry wrapper are ready. Prototypes precede
+function definitions. Implicit nil and calls with no arguments already work.
+The three missing parts are parameter-list emission, argument-list emission
+and explicit-return emission. A valid parameterized program can therefore
+pass check but fail cpp. Even an uncalled parameterized function reaches the
+parameter TODO because the generator emits every prototype first.
+
+Mini functions remain named at the top level. There are no closures, nested
+functions or function values. A return needs an expression; return nil; is
+valid, but bare return; is not. String concatenation and division remain
+outside this stage. You do not implement a manual runtime call stack.
+
+YOUR C++ TASK — THREE PARTS OF src/codegen.cpp
+
+A. emitFunctionSignature: replace the parameter TODO guard with the loop.
+1. Visit function.parameters in source order, using an index.
+2. Before every parameter except the first, emit a comma followed by a space.
+3. Emit [[maybe_unused]] mini::Value followed by the generated variable name
+   obtained from the parameter's resolved_id. Parameters are passed by value.
+4. Keep the prepared return type, function name and surrounding parentheses.
+   An empty parameter list must still emit an empty pair of parentheses.
+
+B. FunctionEmitter::emitExpression: complete the CallExpression argument loop.
+1. Visit call->arguments in source order.
+2. For each argument, call emitExpression with the current indentation and
+   save the returned temporary name. This emits its prerequisite computation.
+3. Append comma-space only between names, then append the saved name to the
+   arguments string. Keep the prepared emitTemporary call after the loop.
+4. Do not inline argument computations into a C++ call: Mini requires their
+   observable effects to occur left to right before the function is invoked.
+
+C. FunctionEmitter::emitStatement: complete the ReturnStatement branch.
+1. Use std::get_if to access the return node rather than only testing its kind.
+2. Emit its expression at the current indentation and save its temporary name.
+3. Use writeLine to emit return, that name and a semicolon after computation.
+4. Return from the C++ node handler. This is separate from the emitted return
+   that later ends a Mini function invocation.
+
+Remove the three completed TODO guards/comments and keep all supplied wrappers.
+In particular, keep return mini::Value{}; at the end of each emitted function.
+You need no dead-code removal: later source statements may still be emitted,
+but they must not execute after an explicit return.
+
+The untouched start reports one of these codegen messages:
+    TODO WEEK09: implement parameter emission
+    TODO WEEK09: implement argument emission
+    TODO WEEK09: implement return emission
+A parameterized program first reaches the parameter guard during prototype
+emission. The argument guard becomes observable after you finish that loop;
+it is not the first error of a valid parameterized program in the untouched
+start. A nullary function with explicit return can reach the return guard.
+
+BUILD AND RUN THE PROVIDED CHECKPOINT
+
+Use your existing course/IDE build. In commands below, minic means the
+executable from your rebuilt project, for example ./build/minic. Replace
+minic with your actual executable path; it need not be on PATH.
+Run these commands from the package root containing CMakeLists.txt.
+Rebuild after C++ edits:
+  cmake --build <your-build-directory> --config Debug
+or use IDE Build. Use the build directory belonging to this stage's project.
+The run command also compiles generated C++ with the configured host compiler.
+
+The inputs/ directory contains all .mini files named below. Their complete
+contents are printed here too. Keep the supplied names for CHECK_PROJECT.py.
+The Python checker uses only the standard library; Python does not build the
+C++ compiler. Build minic first and use your actual executable path:
+  ./build/minic run inputs/starting_point.mini
+  python3 CHECK_PROJECT.py --mode start --compiler ./build/minic
+
+After editing and rebuilding, use the completion expectations:
+  python3 CHECK_PROJECT.py --mode solution --compiler ./build/minic
+
+PASS means the observed result matches the expected result, including an
+expected error and its exit status. In start mode, this confirms that the
+unchanged starter behaves as described. After all solution checks pass,
+try an example of your own and explain its result.
+The tables in checks/CASES.json define the same executable expectations.
+
+A. STARTING POINT: IMPLICIT NIL ALREADY WORKS
+
+Provided inputs/starting_point.mini:
+    fun show() { print 7; }
+    fun main() { print show(); }
+
+  minic check inputs/starting_point.mini
+  minic run inputs/starting_point.mini
+
+stderr is empty in both versions.
+Both versions: check is silent, exit 0; run prints these lines and exits 0:
+  7
+  nil
+show prints 7 and reaches the end; its implicit return value is then printed.
+
+B. ACCEPTANCE: EXPLICIT RETURN AND SKIPPED STATEMENTS
+
+Provided inputs/acceptance.mini:
+    fun twice(x) { return x + x; print "unreachable"; }
+    fun main() { print twice(6); }
+
+  minic ast inputs/acceptance.mini
+  minic lower inputs/acceptance.mini
+  minic check inputs/acceptance.mini
+  minic cpp inputs/acceptance.mini
+  minic run inputs/acceptance.mini
+
+Both versions: ast and lower succeed with the return expression; check is
+silent, exit 0. It resolves names and calls without generating or running C++.
+Start cpp and run have empty stdout, exit 1, and exactly this stderr line:
+  codegen: TODO WEEK09: implement parameter emission
+
+Completed cpp shows expression-computation lines before return of their
+resulting temporary. Find the by-value parameter in twice's signature too.
+Completed run prints only 12 followed by a newline, exit 0. The word
+unreachable must not appear in stdout; it may remain in generated C++ text.
+
+C. RECURSION AND FORWARD CALLS USE THE SAME HANDLER
+
+Provided inputs/recursive.mini:
+    fun main() { print sum(3); }
+    fun sum(n) {
+      if (n == 0) { return 0; }
+      return n + sum(n - 1);
+    }
+
+  minic check inputs/recursive.mini
+  minic cpp inputs/recursive.mini
+  minic run inputs/recursive.mini
+
+Both versions: check is silent, exit 0. Start cpp/run have empty stdout,
+exit 1, and stderr: codegen: TODO WEEK09: implement parameter emission
+Completed run prints 6 followed by a newline, exit 0.
+The supplied resolver permits main's forward call. Each recursive invocation
+owns its parameter value. The base case leaves the whole call, not just if.
+
+D. RETURN FROM INSIDE IF AND FOR
+
+Provided inputs/return_in_loop.mini:
+    fun find() {
+      for (var i = 0; i < 3; i = i + 1) {
+        if (i == 1) { return i; }
+      }
+      return 99;
+    }
+    fun main() { print find(); }
+
+  minic run inputs/return_in_loop.mini
+
+Start: empty stdout, exit 1; stderr is exactly:
+  codegen: TODO WEEK09: implement return emission
+Completed: 1 and newline, exit 0.
+At i == 1, return exits find, including its if and lowered loop. The fallback
+return 99 is not reached in this invocation.
+
+E. KEEP LEFT-TO-RIGHT ARGUMENT EFFECTS
+
+Provided inputs/argument_order.mini:
+    fun mark(x) { print x; return x; }
+    fun combine(left, right) { return left * 10 + right; }
+    fun main() { print combine(mark(1), mark(2)); }
+
+  minic run inputs/argument_order.mini
+
+Start: empty stdout, exit 1; stderr is exactly:
+  codegen: TODO WEEK09: implement parameter emission
+Completed: stdout is 1, 2, 12 on separate lines, exit 0. mark(1) runs before
+mark(2), then combine returns 12.
+Your argument loop must produce the temporaries in this order before the call.
+
+F. ARGUMENT COUNTS ARE STILL CHECKED
+
+Provided inputs/wrong_arity.mini:
+    fun one(x) { return x; }
+    fun main() { print one(); }
+
+  minic check inputs/wrong_arity.mini
+
+Both versions have empty stdout, exit 1, and a location-bearing resolve error
+containing function 'one' expects 1 arguments but got 0. Return emission
+must not bypass this earlier frontend check.
+
+G. EVEN AN UNCALLED FUNCTION BODY IS EMITTED
+
+Provided inputs/uncalled_return.mini:
+    fun unused() { return 7; }
+    fun main() { print 9; }
+
+  minic run inputs/uncalled_return.mini
+
+Start: empty stdout, exit 1; unused is visited during emission. stderr:
+  codegen: TODO WEEK09: implement return emission
+Completed: 9 and newline, exit 0. Generating a function does not execute it.
+
+ADDITIONAL REQUIRED CHECKS
+
+Bundled inputs/parameterized_implicit.mini:
+    fun show(value) { print value; }
+    fun main() { print show(8); }
+
+    minic run inputs/parameterized_implicit.mini
+Untouched start: exit 1.
+stdout: empty.
+stderr exactly (every displayed line ends with a newline):
+    codegen: TODO WEEK09: implement parameter emission
+Completed project: exit 0.
+stdout exactly (every displayed line ends with a newline):
+    8
+    nil
+stderr: empty.
+
+    minic cpp inputs/parameterized_implicit.mini
+Untouched start: exit 1.
+stdout: empty.
+stderr exactly (every displayed line ends with a newline):
+    codegen: TODO WEEK09: implement parameter emission
+Completed project: exit 0.
+stdout must contain:
+    [[maybe_unused]] mini::Value mini_variable_0
+    mini_function_0(mini_temp_0)
+    return mini::Value{};
+stderr: empty.
+
+This function has a parameter and call argument but no explicit return. It
+must print 8, then return implicit nil to main. Completing only the return
+branch cannot pass this case.
+
+DONE CHECKLIST
+
+[ ] Parameter declarations, argument temporaries and return emission are complete.
+[ ] Zero/one/multiple parameters have correct separators and by-value signatures.
+[ ] Expression code precedes the generated return; the C++ handler then exits.
+[ ] Nullary and parameterized implicit nil work; acceptance prints only 12.
+[ ] Recursion prints 6, nested early return prints 1, argument effects are ordered.
+[ ] The solution-mode checker passes, including the expected arity rejection.
+[ ] I can distinguish check, generated C++ text, execution and process exit status.
+[ ] I can explain the two distinct returns in the compiler implementation.
+
+WHAT COMES NEXT
+
+When the solution is provided, compare all three code-generation fragments and read
+its READ_ME.txt for the worked explanation. You can complete and check this
+exercise using only the source, inputs and checker in this package.
+
+Stage11 focuses on addition and formatting over the existing Value alternatives.
+Stage12 focuses on runtime type guards and division errors. Keep those runtime
+exercises separate: here you complete parameter, argument and return emission.

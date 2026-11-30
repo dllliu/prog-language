@@ -1,0 +1,2 @@
+fun twice(x) { return x + x; print "unreachable"; }
+fun main() { print twice(6); }
