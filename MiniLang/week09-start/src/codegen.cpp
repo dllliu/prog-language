@@ -31,8 +31,14 @@ void emitFunctionSignature(std::ostringstream &output,
   output << "mini::Value " << generatedFunctionName(function.resolved_id.value())
          << '(';
   if (!function.parameters.empty()) {
-    // TODO WEEK09: emit comma-separated by-value parameter declarations.
-    throw CompileError(Phase::Codegen, "TODO WEEK09: implement parameter emission");
+    for (size_t i=0; i<function.parameters.size(); i++){
+      // emit comma-separated by-value parameter declarations.
+      if (i>0){
+        output << ", ";
+      }
+      output << " [[maybe_unused]] mini::Value " << 
+      generatedVariableName(function.parameters[i].resolved_id.value()); // resolved_id?
+    }
   }
   output << ')';
 }
@@ -100,9 +106,11 @@ public:
 
   void emitStatement(const Statement &statement,
                      const std::size_t indentation = 2) {
-    if (std::holds_alternative<ReturnStatement>(statement.node)) {
-      // TODO WEEK09: emit the expression and a C++ return statement.
-      throw CompileError(Phase::Codegen, "TODO WEEK09: implement return emission");
+    if (const auto *return_node = std::get_if<ReturnStatement>(&statement.node)) {
+      // emit the expression and a C++ return statement.
+      auto temp_name = emitExpression(return_node->expression, indentation);
+      writeLine(indentation, "return " + temp_name + ";");
+      return;
     }
 
     if (const auto *print = std::get_if<PrintStatement>(&statement.node)) {
@@ -210,8 +218,14 @@ private:
     if (const auto *call = std::get_if<CallExpression>(&expression.node)) {
       std::string arguments;
       if (!call->arguments.empty()) {
-        // TODO WEEK09: emit argument temporaries from left to right.
-        throw CompileError(Phase::Codegen, "TODO WEEK09: implement argument emission");
+        for (size_t i=0; i<call->arguments.size(); i++){
+          //  emit argument temporaries from left to right.
+          std::string temp_name = emitExpression(call->arguments[i], indentation);
+          if (i > 0){
+            arguments += ", ";
+          } 
+          arguments += temp_name;
+        }
       }
       return emitTemporary(generatedFunctionName(call->resolved_id.value()) +
                                "(" + arguments + ")",
