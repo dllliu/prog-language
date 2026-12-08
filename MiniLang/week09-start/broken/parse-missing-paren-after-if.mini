@@ -1,0 +1,9 @@
+// BROKEN ON PURPOSE: The condition of an 'if' must be in parentheses.
+// Expected error: parse: expected '(' after 'if'
+
+fun main() {
+  var age = 20;
+  if age >= 18 {
+    print "adult";
+  }
+}

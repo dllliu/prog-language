@@ -1,0 +1,6 @@
+// BROKEN ON PURPOSE: Mini strings have no escapes, so a backslash is rejected.
+// Expected error: lex: backslash is not allowed in a string literal
+
+fun main() {
+  print "line one\nline two";
+}

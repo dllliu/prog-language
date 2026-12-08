@@ -1,0 +1,8 @@
+// BROKEN ON PURPOSE: The string on line 6 has no closing quote.
+// Expected error: lex: unterminated string literal
+
+fun main() {
+  var name = "Mini";
+  print "hello;
+  print name;
+}

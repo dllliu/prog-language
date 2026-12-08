@@ -1,0 +1,7 @@
+// BROKEN ON PURPOSE: The body of an 'if' must be in braces, even for one statement.
+// Expected error: parse: expected '{' before 'if' body
+
+fun main() {
+  var age = 20;
+  if (age >= 18) print "adult";
+}

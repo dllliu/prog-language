@@ -1,0 +1,10 @@
+// BROKEN ON PURPOSE: Both parameters are called 'a'.
+// Expected error: resolve: duplicate parameter 'a'
+
+fun main() {
+  print add(1, 2);
+}
+
+fun add(a, a) {
+  return a + a;
+}

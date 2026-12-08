@@ -1,0 +1,7 @@
+// BROKEN ON PURPOSE: Nothing follows the '='.
+// Expected error: parse: expected expression
+
+fun main() {
+  var total = ;
+  print total;
+}

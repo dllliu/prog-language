@@ -1,0 +1,42 @@
+{
+  "name": "vscode-mini",
+  "displayName": "Mini Language",
+  "description": "Syntax colouring and compile-error underlines for the Mini language.",
+  "version": "0.1.0",
+  "publisher": "minilang-team",
+  "engines": { "vscode": "^1.75.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onLanguage:mini"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mini",
+        "aliases": ["Mini"],
+        "extensions": [".mini"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mini",
+        "scopeName": "source.mini",
+        "path": "./syntaxes/mini.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Mini",
+      "properties": {
+        "mini.compilerPath": {
+          "type": "string",
+          "default": "minic",
+          "description": "Path to the minic compiler. A bare name is looked up on PATH; a relative path such as build/minic starts at the workspace folder."
+        },
+        "mini.emojiMessages": {
+          "type": "boolean",
+          "default": false,
+          "description": "For fun: write the error message at the end of the line entirely in emoji. Hover over the underline for the words."
+        }
+      }
+    }
+  }
+}

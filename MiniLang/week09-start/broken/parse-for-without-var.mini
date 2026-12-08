@@ -1,0 +1,9 @@
+// BROKEN ON PURPOSE: A 'for' loop must declare its counter with 'var'.
+// Expected error: parse: expected 'var' in 'for' initializer
+
+fun main() {
+  var i = 0;
+  for (i = 0; i < 3; i = i + 1) {
+    print i;
+  }
+}

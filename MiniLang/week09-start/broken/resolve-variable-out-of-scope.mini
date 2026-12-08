@@ -1,0 +1,9 @@
+// BROKEN ON PURPOSE: 'inner' only exists inside the braces on lines 5 to 7.
+// Expected error: resolve: unknown variable 'inner'
+
+fun main() {
+  {
+    var inner = 1;
+  }
+  print inner;
+}

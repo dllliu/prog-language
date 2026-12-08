@@ -1,0 +1,16 @@
+{
+  "name": "Mini",
+  "scopeName": "source.mini",
+  "patterns": [
+    { "name": "comment.line.double-slash.mini", "match": "//.*$" },
+    { "name": "string.quoted.double.mini", "match": "\"[^\"]*\"?" },
+    { "name": "keyword.control.mini", "match": "\\b(if|else|for|return)\\b" },
+    { "name": "storage.type.mini", "match": "\\b(fun|var)\\b" },
+    { "name": "keyword.other.print.mini", "match": "\\bprint\\b" },
+    { "name": "keyword.operator.wordlike.mini", "match": "\\b(and|or)\\b" },
+    { "name": "constant.language.mini", "match": "\\b(true|false|nil)\\b" },
+    { "name": "constant.numeric.mini", "match": "\\b[0-9]+(\\.[0-9]+)?\\b" },
+    { "name": "entity.name.function.mini", "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()" },
+    { "name": "keyword.operator.mini", "match": "==|!=|<=|>=|[-+*/<>=!]" }
+  ]
+}
