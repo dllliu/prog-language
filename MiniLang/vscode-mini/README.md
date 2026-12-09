@@ -17,12 +17,10 @@ errors shown in the editor as you type. It has no dependencies and no build step
 
 ## Requirements
 
-The extension runs the real compiler, so build `minic` first. `while` loops are coloured
-by the extension, but only the compiler in `MiniLang/language-extension` (pull request #1)
-accepts them; the week 9 compiler below reports them as errors.
+The extension runs the real compiler, so build `minic` first:
 
 ```
-cd MiniLang/week09-start
+cd MiniLang/language-extension
 cmake -S . -B build
 cmake --build build
 ```
@@ -31,14 +29,14 @@ cmake --build build
 
 1. Open the `MiniLang/vscode-mini` folder in VS Code and press F5. A second window opens
    with the extension loaded.
-2. In that window, open the `MiniLang/week09-start` folder.
+2. In that window, open the `MiniLang/language-extension` folder.
 3. In Settings, set `mini.compilerPath` to `build/minic`.
-4. Open any `.mini` file. The `broken` folder has 26 files with one mistake each, plus `while-works.mini`.
+4. Open any `.mini` file. The `broken` folder has 25 files with one mistake each, plus `while-works.mini`.
 
 The same thing from a terminal, at the repository root:
 
 ```
-code --extensionDevelopmentPath="$PWD/MiniLang/vscode-mini" MiniLang/week09-start
+code --extensionDevelopmentPath="$PWD/MiniLang/vscode-mini" MiniLang/language-extension
 ```
 
 ## Install it permanently
