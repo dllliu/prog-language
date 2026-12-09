@@ -1,0 +1,2 @@
+fun show(value) { print value; }
+fun main() { print show(8); }
