@@ -1,0 +1,3 @@
+fun mark(x) { print x; return x; }
+fun combine(left, right) { return left * 10 + right; }
+fun main() { print combine(mark(1), mark(2)); }
