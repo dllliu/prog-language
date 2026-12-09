@@ -4,7 +4,7 @@
   "patterns": [
     { "name": "comment.line.double-slash.mini", "match": "//.*$" },
     { "name": "string.quoted.double.mini", "match": "\"[^\"]*\"?" },
-    { "name": "keyword.control.mini", "match": "\\b(if|else|for|return)\\b" },
+    { "name": "keyword.control.mini", "match": "\\b(if|else|for|while|return)\\b" },
     { "name": "storage.type.mini", "match": "\\b(fun|var)\\b" },
     { "name": "keyword.other.print.mini", "match": "\\bprint\\b" },
     { "name": "keyword.operator.wordlike.mini", "match": "\\b(and|or)\\b" },

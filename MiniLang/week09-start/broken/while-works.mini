@@ -1,0 +1,13 @@
+// WORKS: a normal while loop. Needs the compiler from pull request #1
+// (MiniLang/language-extension); it prints 1 2 4 8 16 32 64 and then "done".
+// The week 9 compiler has no while loops and reports:
+//   parse: expected ';' after expression
+
+fun main() {
+  var power = 1;
+  while (power < 100) {
+    print power;
+    power = power * 2;
+  }
+  print "done";
+}

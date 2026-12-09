@@ -19,7 +19,7 @@ const WORDS = {
 
 // Language keywords the compiler mentions inside quotes, such as 'for'.
 // Any other quoted text is the programmer's own, so it is left as written.
-const QUOTED = { fun: '🎉', var: '📦', for: '🔁', if: '🤔', else: '🙃', main: '🏠' };
+const QUOTED = { fun: '🎉', var: '📦', for: '🔁', while: '🔄', if: '🤔', else: '🙃', main: '🏠' };
 
 const KEYCAP = '️⃣'; // turns a digit into its keycap emoji, e.g. 2 into 2️⃣
 

@@ -17,7 +17,9 @@ errors shown in the editor as you type. It has no dependencies and no build step
 
 ## Requirements
 
-The extension runs the real compiler, so build `minic` first:
+The extension runs the real compiler, so build `minic` first. `while` loops are coloured
+by the extension, but only the compiler in `MiniLang/language-extension` (pull request #1)
+accepts them; the week 9 compiler below reports them as errors.
 
 ```
 cd MiniLang/week09-start
@@ -31,7 +33,7 @@ cmake --build build
    with the extension loaded.
 2. In that window, open the `MiniLang/week09-start` folder.
 3. In Settings, set `mini.compilerPath` to `build/minic`.
-4. Open any `.mini` file. The `broken` folder has 25 files with one mistake each.
+4. Open any `.mini` file. The `broken` folder has 26 files with one mistake each, plus `while-works.mini`.
 
 The same thing from a terminal, at the repository root:
 
