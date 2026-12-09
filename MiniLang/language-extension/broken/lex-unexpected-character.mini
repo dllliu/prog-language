@@ -1,0 +1,7 @@
+// BROKEN ON PURPOSE: '@' is not a character Mini knows.
+// Expected error: lex: unexpected character '@'
+
+fun main() {
+  var price = 3;
+  print price @ 2;
+}

@@ -1,0 +1,11 @@
+// BROKEN ON PURPOSE: Mini has no bare 'return;'. It needs a value.
+// Expected error: parse: expected expression
+
+fun main() {
+  greet();
+}
+
+fun greet() {
+  print "hi";
+  return;
+}

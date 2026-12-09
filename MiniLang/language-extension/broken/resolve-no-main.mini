@@ -1,0 +1,6 @@
+// BROKEN ON PURPOSE: Every program needs a function called 'main'. The error lands at the end of the file.
+// Expected error: resolve: program must declare exactly one function named 'main'
+
+fun start() {
+  print "where do I begin?";
+}

@@ -1,0 +1,10 @@
+// BROKEN ON PURPOSE: the condition of a 'while' must be in parentheses.
+// Expected error: parse: expected '(' after 'while'
+
+fun main() {
+  var power = 1;
+  while power < 100 {
+    print power;
+    power = power * 2;
+  }
+}

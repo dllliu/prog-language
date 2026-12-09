@@ -1,0 +1,10 @@
+// BROKEN ON PURPOSE: 'add' takes two arguments but is called with one.
+// Expected error: resolve: function 'add' expects 2 arguments but got 1
+
+fun main() {
+  print add(1);
+}
+
+fun add(a, b) {
+  return a + b;
+}

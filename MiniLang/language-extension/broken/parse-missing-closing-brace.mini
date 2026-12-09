@@ -1,0 +1,6 @@
+// BROKEN ON PURPOSE: The function is never closed. The error lands at the end of the file.
+// Expected error: parse: expected '}' after function body
+
+fun main() {
+  var total = 1 + 2;
+  print total;

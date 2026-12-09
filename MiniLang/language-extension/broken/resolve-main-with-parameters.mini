@@ -1,0 +1,6 @@
+// BROKEN ON PURPOSE: 'main' is not allowed to take parameters.
+// Expected error: resolve: function 'main' must have no parameters
+
+fun main(count) {
+  print count;
+}

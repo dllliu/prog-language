@@ -1,0 +1,8 @@
+// BROKEN ON PURPOSE: Line 6 has no ';'. The error lands on line 7, where the parser noticed.
+// Expected error: parse: expected ';' after print value
+
+fun main() {
+  var count = 2;
+  print count
+  print count + 1;
+}

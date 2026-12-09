@@ -1,0 +1,7 @@
+// BROKEN ON PURPOSE: 'x' is used to compute its own first value.
+// Expected error: resolve: cannot read variable 'x' in its own initializer
+
+fun main() {
+  var x = x + 1;
+  print x;
+}

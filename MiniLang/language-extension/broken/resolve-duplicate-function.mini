@@ -1,0 +1,14 @@
+// BROKEN ON PURPOSE: Two functions are called 'helper'.
+// Expected error: resolve: duplicate function 'helper'
+
+fun main() {
+  print helper();
+}
+
+fun helper() {
+  return 1;
+}
+
+fun helper() {
+  return 2;
+}
