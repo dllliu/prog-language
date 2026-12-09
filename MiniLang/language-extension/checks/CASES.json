@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "week": 9,
-  "acceptance_description": "Complete parameter declarations, left-to-right argument emission and explicit return emission. Nullary calls retain the baseline 7 then nil. Parameterized implicit return prints 8 then nil; explicit return prints only 12; recursion prints 6; nested return leaves the function; argument effects remain left-to-right. The untouched start first rejects parameter declarations while emitting prototypes, before call or return TODOs in those programs. An uncalled nullary function with return still reaches the return TODO.",
+  "acceptance_description": "Complete parameter declarations, left-to-right argument emission and explicit return emission. Nullary calls retain the baseline 7 then nil. Parameterized implicit return prints 8 then nil; explicit return prints only 12; recursion prints 6; nested return leaves the function; argument effects remain left-to-right. The untouched start first rejects parameter declarations while emitting prototypes, before call or return TODOs in those programs. An uncalled nullary function with return still reaches the return TODO. While prints 0, 1, 2 and nested whiles print 0, 1, 10, 11. A condition that is already false skips the body and leaves 5. A while nested in a for prints 10, 20, and 21, then 7; the first for step does not enter the while. A while without '{' is a parse error. A numeric while condition is a runtime bool error.",
   "fixture_sha256": {
     "starting_point.mini": "4758ff62d39f4a8d1c826eab81ea8e0bac8d93deb6f73a8a1ca41438d54090c5",
     "acceptance.mini": "f0576fb20a73cbf49e8d6a2e2fa6faa6e365963ceeb7c2eb74f0c98553e81213",
@@ -10,7 +10,13 @@
     "argument_order.mini": "f10e6d7abae6d749fa2dc0bc6c16bb51074b4696796139164bed08c29a1382d6",
     "wrong_arity.mini": "8af94b5734af3291257732b5e4d9d97bcd1fde0b0cf94b063645e82c9744343e",
     "uncalled_return.mini": "7628c4cae741c78d615eb57a13d1bf36152c32add215d1063100efd259c88f95",
-    "parameterized_implicit.mini": "df2b7c8eb2f6ee94eed46beeb856d18981831cbcfa5d6e2e17c60a7f5cd477ae"
+    "parameterized_implicit.mini": "df2b7c8eb2f6ee94eed46beeb856d18981831cbcfa5d6e2e17c60a7f5cd477ae",
+    "while_count.mini": "85d3c1ab58246e803feba91799b2976f0d2126e4715765b41b726ecb18687315",
+    "while_nested.mini": "b1e37cc2e9954c770bcbaf38a07e8f8f7f027a0681a04b81f90e3c7af862173b",
+    "while_zero.mini": "54695eac6cddf2731730b970773b9979a27ac56e72184352b1c04e157cbdf8f2",
+    "while_once.mini": "d0c672d59f3bb9da38a81e5ea6018c5c09d5cd6406f605f8538e1b1c55025505",
+    "while_missing_brace.mini": "9a7c07ee4516852c619da36ff53f8fc9919bc2878120e573d0592e1ebf95c77a",
+    "while_bad_condition.mini": "13329722a03f4ea0b38d5300d3046405743b5568ba9d61169edde32706d2ce74"
   },
   "checks": [
     {
@@ -242,6 +248,98 @@
           "return mini::Value{};"
         ],
         "stderr": ""
+      }
+    },
+    {
+      "id": "while-count",
+      "file": "while_count.mini",
+      "command": "run",
+      "start": {
+        "exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": ""
+      },
+      "solution": {
+        "exit": 0,
+        "stdout": "0\n1\n2\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "while-nested",
+      "file": "while_nested.mini",
+      "command": "run",
+      "start": {
+        "exit": 0,
+        "stdout": "0\n1\n10\n11\n",
+        "stderr": ""
+      },
+      "solution": {
+        "exit": 0,
+        "stdout": "0\n1\n10\n11\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "while-zero-iterations",
+      "file": "while_zero.mini",
+      "command": "run",
+      "start": {
+        "exit": 0,
+        "stdout": "5\n",
+        "stderr": "",
+        "stdout_not_contains": "99"
+      },
+      "solution": {
+        "exit": 0,
+        "stdout": "5\n",
+        "stderr": "",
+        "stdout_not_contains": "99"
+      }
+    },
+    {
+      "id": "while-inside-for",
+      "file": "while_once.mini",
+      "command": "run",
+      "start": {
+        "exit": 0,
+        "stdout": "10\n20\n21\n7\n",
+        "stderr": ""
+      },
+      "solution": {
+        "exit": 0,
+        "stdout": "10\n20\n21\n7\n",
+        "stderr": ""
+      }
+    },
+    {
+      "id": "while-missing-brace",
+      "file": "while_missing_brace.mini",
+      "command": "run",
+      "start": {
+        "exit": 1,
+        "stdout": "",
+        "stderr_contains": "parse: expected '{' before 'while' body"
+      },
+      "solution": {
+        "exit": 1,
+        "stdout": "",
+        "stderr_contains": "parse: expected '{' before 'while' body"
+      }
+    },
+    {
+      "id": "while-condition-not-bool",
+      "file": "while_bad_condition.mini",
+      "command": "run",
+      "start": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "runtime: loop condition must be bool\n"
+      },
+      "solution": {
+        "exit": 1,
+        "stdout": "",
+        "stderr": "runtime: loop condition must be bool\n"
       }
     }
   ]
