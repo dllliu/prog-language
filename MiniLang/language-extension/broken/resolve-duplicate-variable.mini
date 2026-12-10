@@ -1,0 +1,8 @@
+// BROKEN ON PURPOSE: 'x' is declared twice in the same block.
+// Expected error: resolve: duplicate variable 'x' in the same scope
+
+fun main() {
+  var x = 1;
+  var x = 2;
+  print x;
+}

@@ -1,0 +1,7 @@
+// BROKEN ON PURPOSE: 'totl' is a misspelling of 'total'.
+// Expected error: resolve: unknown variable 'totl'
+
+fun main() {
+  var total = 10;
+  print totl;
+}

@@ -1,0 +1,11 @@
+// BROKEN ON PURPOSE: Mini has no 'else if'; an 'else' must be followed by '{'.
+// Expected error: parse: expected '{' before 'else' body
+
+fun main() {
+  var n = 0;
+  if (n < 0) {
+    print "negative";
+  } else if (n == 0) {
+    print "zero";
+  }
+}

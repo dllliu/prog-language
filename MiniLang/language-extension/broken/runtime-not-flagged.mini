@@ -1,0 +1,6 @@
+// BROKEN ON PURPOSE: Adding a number to 'true' fails, but only when the program runs. The editor shows no error.
+// Expected error: (none at compile time; running it prints: runtime: operator '+' expects two numbers)
+
+fun main() {
+  print 1 + true;
+}

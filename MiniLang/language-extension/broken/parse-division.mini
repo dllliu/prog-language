@@ -1,0 +1,6 @@
+// BROKEN ON PURPOSE: Mini has no '/' operator yet, so the parser stops when it meets one.
+// Expected error: parse: expected ';' after print value
+
+fun main() {
+  print 6 / 2;
+}

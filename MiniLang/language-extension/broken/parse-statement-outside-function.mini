@@ -1,0 +1,8 @@
+// BROKEN ON PURPOSE: Only function declarations are allowed at the top level.
+// Expected error: parse: expected 'fun' before function declaration
+
+print "starting";
+
+fun main() {
+  print 1;
+}

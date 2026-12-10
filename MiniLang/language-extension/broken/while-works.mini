@@ -1,0 +1,10 @@
+// WORKS: a normal while loop. It prints 1 2 4 8 16 32 64 and then "done".
+
+fun main() {
+  var power = 1;
+  while (power < 100) {
+    print power;
+    power = power * 2;
+  }
+  print "done";
+}

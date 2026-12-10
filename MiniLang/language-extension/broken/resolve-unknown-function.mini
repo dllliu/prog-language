@@ -1,0 +1,10 @@
+// BROKEN ON PURPOSE: 'sqare' is a misspelling of 'square'.
+// Expected error: resolve: unknown function 'sqare'
+
+fun main() {
+  print sqare(4);
+}
+
+fun square(n) {
+  return n * n;
+}
